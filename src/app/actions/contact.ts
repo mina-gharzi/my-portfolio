@@ -65,13 +65,18 @@ export async function sendContactEmail(data: unknown): Promise<ActionResult> {
   const { name, email, message } = parsed.data;
 
   try {
-    await resend.emails.send({
+    const { error: sendError } = await resend.emails.send({
       from: `Portfolio Contact <${FROM_EMAIL}>`,
       to: TO_EMAIL,
       replyTo: email,
       subject: `New message from ${name} (Portfolio)`,
       text: `From: ${name} (${email})\n\n${message}`,
     });
+
+    if (sendError) {
+      console.error("Resend error:", sendError);
+      return { success: false, errorCode: "failed" };
+    }
 
     return { success: true };
   } catch (error) {
